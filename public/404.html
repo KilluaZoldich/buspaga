@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <title>buspaga</title>
+    <script>
+      // Redirect any sub-path back to the app root (SPA fallback for GitHub Pages)
+      var path = location.pathname.replace(/^\/buspaga/, '');
+      location.replace('/buspaga/' + (path ? '?p=' + encodeURIComponent(path) : ''));
+    </script>
+  </head>
+  <body></body>
+</html>
