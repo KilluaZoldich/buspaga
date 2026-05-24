@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void;
 }
 
-const WEEKDAY_LONG = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const WEEKDAY_LONG = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
 const MONTHS_LONG = [
   'gennaio','febbraio','marzo','aprile','maggio','giugno',
   'luglio','agosto','settembre','ottobre','novembre','dicembre',
@@ -30,11 +30,11 @@ function NumField({ label, value, onChange, step = 0.25, suffix }: {
           inputMode="decimal"
           step={step}
           min={0}
-          className="input pr-10"
+          className="input pr-10 text-right"
           value={value}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
         />
-        {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">{suffix}</span>}
+        {suffix && <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-bone-400/60 font-mono">{suffix}</span>}
       </div>
     </label>
   );
@@ -43,15 +43,12 @@ function NumField({ label, value, onChange, step = 0.25, suffix }: {
 function Pill<T extends string>({ value, current, onClick, children }: {
   value: T; current: T; onClick: (v: T) => void; children: React.ReactNode;
 }) {
-  const active = value === current;
   return (
     <button
       type="button"
       onClick={() => onClick(value)}
-      className={[
-        'px-3 py-1.5 rounded-lg border text-xs font-medium transition',
-        active ? 'bg-accent border-accent text-white' : 'bg-panel border-border hover:bg-panel2 text-muted',
-      ].join(' ')}
+      data-active={value === current}
+      className="pill"
     >
       {children}
     </button>
@@ -65,7 +62,6 @@ export function DayEditor({ dateKey, initial, settings, onSave, onDelete, onClos
 
   const date = parseDateKey(dateKey);
   const dow = (date.getDay() + 6) % 7;
-  const titleDate = `${WEEKDAY_LONG[dow]} ${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`;
 
   const isSaturday = dow === 5;
   const isSunday = dow === 6;
@@ -76,117 +72,166 @@ export function DayEditor({ dateKey, initial, settings, onSave, onDelete, onClos
   const breakdown = computeDay(d, settings);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-40 flex items-end sm:items-center justify-center px-0 sm:px-4 fadeIn"
+      style={{
+        background: 'radial-gradient(circle at 50% 40%, rgba(12,10,9,0.7), rgba(12,10,9,0.92))',
+        backdropFilter: 'blur(10px)',
+        WebkitBackdropFilter: 'blur(10px)',
+      }}
+      onClick={onClose}
+    >
       <div
-        className="bg-panel border border-border w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[92vh] overflow-y-auto"
+        className="glass glass-edge w-full sm:max-w-lg scaleIn max-h-[94dvh] overflow-y-auto"
+        style={{ borderRadius: '28px 28px 0 0' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="sticky top-0 z-10 bg-panel border-b border-border px-4 py-3 flex items-center justify-between">
-          <div>
-            <h2 className="text-base font-semibold">{titleDate}</h2>
-            <p className="text-[11px] text-muted">Totale giornata: <span className="text-good font-semibold">{fmtEur(breakdown.total)}</span></p>
+        {/* Header */}
+        <header className="sticky top-0 z-10 px-5 pt-5 pb-4" style={{
+          background: 'linear-gradient(180deg, rgba(26,23,21,0.7), rgba(26,23,21,0.2))',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+        }}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="eyebrow mb-1.5">{WEEKDAY_LONG[dow]}</p>
+              <h2 className="display text-[36px] text-bone-50 leading-none">
+                <span className="tnum">{date.getDate()}</span>{' '}
+                <span className="italic font-light text-bone-300 text-[24px]">{MONTHS_LONG[date.getMonth()]}</span>
+              </h2>
+            </div>
+            <button className="btn btn-ghost w-10 h-10 !p-0 text-xl" onClick={onClose} aria-label="chiudi">×</button>
           </div>
-          <button className="btn btn-ghost" onClick={onClose} aria-label="Chiudi">✕</button>
+          <div className="mt-3 flex items-baseline gap-3">
+            <p className="text-[10px] tracking-widest uppercase font-mono text-bone-400/55">totale giornata</p>
+            <p className="display tnum text-champagne-300 text-[22px]">{fmtEur(breakdown.total)}</p>
+          </div>
         </header>
 
-        <div className="p-4 space-y-5">
+        <div className="px-5 py-6 space-y-7">
+          {/* Turno */}
           <section>
-            <span className="label">Turno</span>
+            <span className="label">turno</span>
             <div className="flex flex-wrap gap-2">
               <Pill value="none" current={d.shift} onClick={(v) => setD({ ...d, shift: v as Shift })}>—</Pill>
-              <Pill value="morning" current={d.shift} onClick={(v) => setD({ ...d, shift: v as Shift })}>Mattina (+{settings.shiftMorningPct}%)</Pill>
-              <Pill value="afternoon" current={d.shift} onClick={(v) => setD({ ...d, shift: v as Shift })}>Pomeriggio (+{settings.shiftAfternoonPct}%)</Pill>
+              <Pill value="morning" current={d.shift} onClick={(v) => setD({ ...d, shift: v as Shift })}>mattina +{settings.shiftMorningPct}%</Pill>
+              <Pill value="afternoon" current={d.shift} onClick={(v) => setD({ ...d, shift: v as Shift })}>pomeriggio +{settings.shiftAfternoonPct}%</Pill>
             </div>
           </section>
 
-          <NumField label="Ore ordinarie lavorate" value={d.hoursOrdinary}
+          <NumField label="ore ordinarie" value={d.hoursOrdinary}
             onChange={(v) => setD({ ...d, hoursOrdinary: v })} suffix="h" />
 
-          <section className="space-y-3">
-            <span className="label">Indennità</span>
-            <label className="flex items-center justify-between bg-panel2 border border-border rounded-lg px-3 py-2.5">
+          {/* Indennità */}
+          <section className="space-y-4">
+            <span className="label">indennità</span>
+
+            <label className="glass-inset flex items-center justify-between px-4 py-3.5 rounded-2xl cursor-pointer transition hover:bg-bone-50/[0.02]">
               <div>
-                <div className="text-sm">Indennità guida</div>
-                <div className="text-[11px] text-muted">{fmtEur(settings.driving)}/giorno</div>
+                <div className="text-[14px] text-bone-100">indennità guida</div>
+                <div className="text-[11px] tnum font-mono text-bone-400/55">{fmtEur(settings.driving)} / giorno</div>
               </div>
               <input
                 type="checkbox"
-                className="w-5 h-5 accent-blue-500"
+                className="w-5 h-5 accent-champagne-400"
                 checked={d.driving}
                 onChange={(e) => setD({ ...d, driving: e.target.checked })}
               />
             </label>
 
             <div>
-              <div className="text-sm mb-1">Reperibilità</div>
+              <div className="text-[12px] text-bone-300 mb-2 font-mono uppercase tracking-wider">reperibilità</div>
               <div className="flex flex-wrap gap-2">
                 <Pill value="none" current={d.onCall} onClick={(v) => setD({ ...d, onCall: v as OnCallKind })}>—</Pill>
                 <Pill value="weekday" current={d.onCall} onClick={(v) => setD({ ...d, onCall: v as OnCallKind })}>
-                  Lun–Ven {fmtEur(settings.onCallWeekday)}
+                  lun–ven · <span className="tnum">{fmtEur(settings.onCallWeekday)}</span>
                 </Pill>
                 <Pill value="saturday" current={d.onCall} onClick={(v) => setD({ ...d, onCall: v as OnCallKind })}>
-                  Sabato {fmtEur(settings.onCallSaturday)}
+                  sabato · <span className="tnum">{fmtEur(settings.onCallSaturday)}</span>
                 </Pill>
                 <Pill value="sunday" current={d.onCall} onClick={(v) => setD({ ...d, onCall: v as OnCallKind })}>
-                  Domenica {fmtEur(settings.onCallSunday)}
+                  domenica · <span className="tnum">{fmtEur(settings.onCallSunday)}</span>
                 </Pill>
               </div>
               {d.onCall !== 'none' && d.onCall !== defaultOnCall && (
-                <p className="text-[11px] text-warn mt-1">⚠ tariffa non corrispondente al giorno della settimana</p>
+                <p className="text-[11px] text-rust mt-2 italic">tariffa non corrispondente al giorno della settimana</p>
               )}
             </div>
 
             <div>
-              <div className="text-sm mb-1">Extra mensa (fuori comune)</div>
+              <div className="text-[12px] text-bone-300 mb-2 font-mono uppercase tracking-wider">extra mensa <span className="text-bone-400/50 normal-case tracking-normal">(fuori comune)</span></div>
               <div className="flex flex-wrap gap-2">
                 <Pill value="none" current={d.extraMeal} onClick={(v) => setD({ ...d, extraMeal: v as ExtraMeal })}>—</Pill>
                 <Pill value="badge" current={d.extraMeal} onClick={(v) => setD({ ...d, extraMeal: v as ExtraMeal })}>
-                  Con badge {fmtEur(settings.extraMealBadge)}
+                  con badge · <span className="tnum">{fmtEur(settings.extraMealBadge)}</span>
                 </Pill>
                 <Pill value="noBadge" current={d.extraMeal} onClick={(v) => setD({ ...d, extraMeal: v as ExtraMeal })}>
-                  Senza badge {fmtEur(settings.extraMealNoBadge)}
+                  senza badge · <span className="tnum">{fmtEur(settings.extraMealNoBadge)}</span>
                 </Pill>
               </div>
             </div>
           </section>
 
+          {/* Straordinari */}
           <section className="space-y-3">
-            <span className="label">Straordinari (ore)</span>
+            <span className="label">straordinari · ore</span>
             <div className="grid grid-cols-2 gap-3">
-              <NumField label="Feriale diurno" value={d.ot.weekdayDay} onChange={(v) => setOt('weekdayDay', v)} suffix="h" />
-              <NumField label="Feriale notturno" value={d.ot.weekdayNight} onChange={(v) => setOt('weekdayNight', v)} suffix="h" />
-              <NumField label="Sabato (festivo diurno)" value={d.ot.holidayDay} onChange={(v) => setOt('holidayDay', v)} suffix="h" />
-              <NumField label="Domenica (festivo nott.)" value={d.ot.holidayNight} onChange={(v) => setOt('holidayNight', v)} suffix="h" />
-              <NumField label="Ore viaggio" value={d.ot.travel} onChange={(v) => setOt('travel', v)} suffix="h" />
+              <NumField label="feriale diurno" value={d.ot.weekdayDay} onChange={(v) => setOt('weekdayDay', v)} suffix="h" />
+              <NumField label="feriale notturno" value={d.ot.weekdayNight} onChange={(v) => setOt('weekdayNight', v)} suffix="h" />
+              <NumField label="sabato" value={d.ot.holidayDay} onChange={(v) => setOt('holidayDay', v)} suffix="h" />
+              <NumField label="domenica" value={d.ot.holidayNight} onChange={(v) => setOt('holidayNight', v)} suffix="h" />
+              <NumField label="ore viaggio" value={d.ot.travel} onChange={(v) => setOt('travel', v)} suffix="h" />
             </div>
           </section>
 
-          <section className="card bg-panel2 space-y-1 text-sm">
-            <div className="flex justify-between"><span className="text-muted">Base ordinaria</span><span>{fmtEur(breakdown.base)}</span></div>
-            {breakdown.shiftBonus > 0 && <div className="flex justify-between"><span className="text-muted">Magg. turno</span><span>{fmtEur(breakdown.shiftBonus)}</span></div>}
-            {breakdown.driving > 0 && <div className="flex justify-between"><span className="text-muted">Guida</span><span>{fmtEur(breakdown.driving)}</span></div>}
-            {breakdown.onCall > 0 && <div className="flex justify-between"><span className="text-muted">Reperibilità</span><span>{fmtEur(breakdown.onCall)}</span></div>}
-            {breakdown.extraMeal > 0 && <div className="flex justify-between"><span className="text-muted">Extra mensa</span><span>{fmtEur(breakdown.extraMeal)}</span></div>}
+          {/* Breakdown receipt */}
+          <section className="glass-inset rounded-2xl px-5 py-4 space-y-1.5 text-[13px]">
+            {breakdown.base > 0 && <Row label="base ordinaria" v={fmtEur(breakdown.base)} />}
+            {breakdown.shiftBonus > 0 && <Row label="magg. turno" v={fmtEur(breakdown.shiftBonus)} />}
+            {breakdown.driving > 0 && <Row label="guida" v={fmtEur(breakdown.driving)} />}
+            {breakdown.onCall > 0 && <Row label="reperibilità" v={fmtEur(breakdown.onCall)} />}
+            {breakdown.extraMeal > 0 && <Row label="extra mensa" v={fmtEur(breakdown.extraMeal)} />}
             {(breakdown.otWeekdayDay + breakdown.otWeekdayNight + breakdown.otHolidayDay + breakdown.otHolidayNight + breakdown.otTravel) > 0 && (
-              <div className="flex justify-between"><span className="text-muted">Straordinari</span>
-                <span>{fmtEur(breakdown.otWeekdayDay + breakdown.otWeekdayNight + breakdown.otHolidayDay + breakdown.otHolidayNight + breakdown.otTravel)}</span></div>
+              <Row label="straordinari"
+                v={fmtEur(breakdown.otWeekdayDay + breakdown.otWeekdayNight + breakdown.otHolidayDay + breakdown.otHolidayNight + breakdown.otTravel)} />
             )}
-            <div className="border-t border-border my-1" />
-            <div className="flex justify-between font-semibold"><span>Totale</span><span className="text-good">{fmtEur(breakdown.total)}</span></div>
+            <div className="divider my-2" />
+            <div className="flex items-baseline justify-between">
+              <span className="display italic text-[16px] text-bone-50">totale</span>
+              <span className="tnum text-champagne-300 font-medium text-[16px]">{fmtEur(breakdown.total)}</span>
+            </div>
           </section>
         </div>
 
-        <footer className="sticky bottom-0 bg-panel border-t border-border px-4 py-3 flex gap-2">
+        <footer className="sticky bottom-0 px-5 py-4 flex gap-2" style={{
+          background: 'linear-gradient(0deg, rgba(26,23,21,0.85), rgba(26,23,21,0.4))',
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))',
+        }}>
           {initial && (
-            <button className="btn" onClick={() => { if (confirm('Eliminare la giornata?')) { onDelete(); onClose(); } }}>
-              Elimina
+            <button
+              className="btn"
+              onClick={() => { if (confirm('Eliminare la giornata?')) { onDelete(); onClose(); } }}
+              style={{ color: '#b4624d', borderColor: 'rgba(180,98,77,0.3)' }}
+            >
+              elimina
             </button>
           )}
           <div className="flex-1" />
-          <button className="btn" onClick={onClose}>Annulla</button>
-          <button className="btn btn-primary" onClick={() => { onSave(d); onClose(); }}>Salva</button>
+          <button className="btn" onClick={onClose}>annulla</button>
+          <button className="btn btn-primary" onClick={() => { onSave(d); onClose(); }}>salva</button>
         </footer>
       </div>
+    </div>
+  );
+}
+
+function Row({ label, v }: { label: string; v: string }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <span className="text-bone-400/70">{label}</span>
+      <span className="tnum text-bone-100">{v}</span>
     </div>
   );
 }

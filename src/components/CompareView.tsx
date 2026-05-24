@@ -12,7 +12,7 @@ interface Props {
   onSaveCompare: (key: string, declaredNet: number, notes?: string) => void;
 }
 
-const MONTHS_LONG = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const MONTHS_LONG = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 
 export function CompareView({ year, month, days, settings, compare, onSaveCompare }: Props) {
   const key = monthKey(new Date(year, month, 1));
@@ -28,33 +28,41 @@ export function CompareView({ year, month, days, settings, compare, onSaveCompar
   const declaredNum = parseFloat(declared.replace(',', '.')) || 0;
   const delta = declaredNum - totals.total;
   const pct = totals.total > 0 ? (delta / totals.total) * 100 : 0;
+  const matchClass = Math.abs(delta) < 1 ? 'text-sage' : delta > 0 ? 'text-champagne-300' : 'text-rust';
 
   return (
-    <div className="space-y-3 pb-32">
-      <div className="card space-y-3">
-        <h2 className="text-base font-semibold">Confronto busta paga — {MONTHS_LONG[month]} {year}</h2>
-        <p className="text-xs text-muted">Inserisci le <b>competenze nette</b> dichiarate dalla busta. L'app calcola lo scarto.</p>
+    <div className="space-y-5 pb-12">
+      <section className="glass glass-edge p-6 space-y-5 rise">
+        <header>
+          <p className="eyebrow mb-1.5">verifica</p>
+          <h2 className="display italic text-[28px] text-bone-50">
+            {MONTHS_LONG[month]} <span className="tnum not-italic text-bone-300 font-light">{year}</span>
+          </h2>
+          <p className="text-[12px] italic text-bone-400/60 mt-1.5">
+            inserisci le competenze nette dichiarate sul cedolino — calcolo lo scarto.
+          </p>
+        </header>
 
         <label className="block">
-          <span className="label">Competenze nette dichiarate</span>
+          <span className="label">competenze nette dichiarate</span>
           <div className="relative">
             <input
               type="text"
               inputMode="decimal"
-              className="input pr-10"
-              placeholder="es. 2238,47"
+              className="input pr-10 text-right text-[18px] tnum"
+              placeholder="0,00"
               value={declared}
               onChange={(e) => setDeclared(e.target.value)}
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">€</span>
+            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-mono text-bone-400/60">€</span>
           </div>
         </label>
 
         <label className="block">
-          <span className="label">Note</span>
+          <span className="label">note</span>
           <textarea
-            className="input min-h-[60px]"
-            placeholder="Eventuali arretrati, conguagli, voci straordinarie..."
+            className="input min-h-[70px] resize-none"
+            placeholder="arretrati, conguagli, voci straordinarie…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -64,29 +72,44 @@ export function CompareView({ year, month, days, settings, compare, onSaveCompar
           className="btn btn-primary w-full"
           onClick={() => onSaveCompare(key, declaredNum, notes)}
         >
-          Salva confronto
+          salva confronto
         </button>
-      </div>
+      </section>
 
-      <div className="card space-y-2">
-        <div className="flex justify-between text-sm"><span className="text-muted">Calcolato dall'app</span><span className="font-medium">{fmtEur(totals.total)}</span></div>
-        <div className="flex justify-between text-sm"><span className="text-muted">Dichiarato busta</span><span className="font-medium">{fmtEur(declaredNum)}</span></div>
-        <div className="border-t border-border my-1" />
-        <div className="flex justify-between items-baseline">
-          <span className="text-sm">Differenza</span>
-          <span className={`text-lg font-bold ${Math.abs(delta) < 1 ? 'text-good' : delta > 0 ? 'text-warn' : 'text-bad'}`}>
-            {delta >= 0 ? '+' : ''}{fmtEur(delta)}
-            {totals.total > 0 && <span className="text-xs text-muted ml-2">({pct >= 0 ? '+' : ''}{pct.toFixed(1)}%)</span>}
-          </span>
+      <section className="glass p-6 space-y-3 rise rise-2">
+        <Line label="calcolato dall'app" v={fmtEur(totals.total)} />
+        <Line label="dichiarato busta" v={fmtEur(declaredNum)} />
+        <div className="divider my-3" />
+        <div className="flex items-baseline justify-between">
+          <span className="display italic text-[20px] text-bone-50">scarto</span>
+          <div className="text-right">
+            <span className={`display tnum text-[32px] ${matchClass}`}>
+              {delta >= 0 ? '+' : ''}{fmtEur(delta)}
+            </span>
+            {totals.total > 0 && (
+              <span className="block text-[11px] font-mono text-bone-400/55 mt-1 tnum">
+                {pct >= 0 ? '+' : ''}{pct.toFixed(1)} %
+              </span>
+            )}
+          </div>
         </div>
         {Math.abs(delta) >= 1 && (
-          <p className="text-[11px] text-muted mt-1">
+          <p className="text-[11px] italic text-bone-400/55 pt-3">
             {delta > 0
-              ? 'La busta ti accredita di più: probabili arretrati, rimborsi spese o voci non previste dall\'app.'
-              : 'Hai calcolato di più: forse hai duplicato qualche voce o le tariffe in Impostazioni sono troppo alte.'}
+              ? 'la busta ti accredita di più — probabili arretrati, rimborsi o voci non previste dall\'app.'
+              : 'hai calcolato di più — forse hai duplicato qualche voce o le tariffe sono troppo alte.'}
           </p>
         )}
-      </div>
+      </section>
+    </div>
+  );
+}
+
+function Line({ label, v }: { label: string; v: string }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <span className="text-[13px] text-bone-400/70">{label}</span>
+      <span className="tnum text-bone-100 text-[15px]">{v}</span>
     </div>
   );
 }

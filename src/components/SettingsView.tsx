@@ -23,16 +23,33 @@ function Field({ label, value, suffix, step = 0.01, onChange, hint }: FieldProps
           type="number"
           inputMode="decimal"
           step={step}
-          className="input pr-12"
+          className="input pr-12 text-right"
           value={Number.isFinite(value) ? value : 0}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
         />
         {suffix && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">{suffix}</span>
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-bone-400/60 font-mono">{suffix}</span>
         )}
       </div>
-      {hint && <span className="text-[11px] text-muted mt-1 block">{hint}</span>}
+      {hint && <span className="text-[11px] text-bone-400/55 mt-1.5 block italic">{hint}</span>}
     </label>
+  );
+}
+
+function Section({ index, title, eyebrow, children }: {
+  index: string; title: string; eyebrow: string; children: React.ReactNode;
+}) {
+  return (
+    <section className="glass glass-edge p-5 sm:p-6 space-y-4 rise">
+      <header className="flex items-baseline justify-between mb-1">
+        <div>
+          <p className="eyebrow mb-1.5">{eyebrow}</p>
+          <h3 className="display italic text-[22px] text-bone-50">{title}</h3>
+        </div>
+        <span className="display tnum text-bone-400/35 text-[32px] font-light">{index}</span>
+      </header>
+      {children}
+    </section>
   );
 }
 
@@ -40,66 +57,61 @@ export function SettingsView({ settings, onChange }: Props) {
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => onChange({ ...settings, [k]: v });
 
   return (
-    <div className="space-y-4 pb-32">
-      <section className="card space-y-4">
-        <h2 className="text-base font-semibold">Retribuzione base</h2>
-        <Field label="Oraria netta" value={settings.hourlyNet} suffix="€/h"
-          onChange={(v) => set('hourlyNet', v)} hint="Quanto vale un'ora ordinaria, in netto." />
-      </section>
+    <div className="space-y-5 pb-12">
+      <Section index="01" eyebrow="base" title="retribuzione">
+        <Field label="oraria netta" value={settings.hourlyNet} suffix="€/h"
+          onChange={(v) => set('hourlyNet', v)} hint="quanto vale un'ora ordinaria, in netto" />
+      </Section>
 
-      <section className="card space-y-4">
-        <h2 className="text-base font-semibold">Maggiorazione turno</h2>
+      <Section index="02" eyebrow="turno" title="maggiorazione">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Turno mattina" value={settings.shiftMorningPct} suffix="%" step={1}
+          <Field label="mattina" value={settings.shiftMorningPct} suffix="%" step={1}
             onChange={(v) => set('shiftMorningPct', v)} />
-          <Field label="Turno pomeriggio" value={settings.shiftAfternoonPct} suffix="%" step={1}
+          <Field label="pomeriggio" value={settings.shiftAfternoonPct} suffix="%" step={1}
             onChange={(v) => set('shiftAfternoonPct', v)} />
         </div>
-        <p className="text-[11px] text-muted">Percentuale applicata sulle ore ordinarie della giornata.</p>
-      </section>
+        <p className="text-[11px] italic text-bone-400/55">percentuale applicata sulle ore ordinarie della giornata.</p>
+      </Section>
 
-      <section className="card space-y-4">
-        <h2 className="text-base font-semibold">Indennità giornaliere</h2>
-        <Field label="Indennità guida" value={settings.driving} suffix="€/gg"
+      <Section index="03" eyebrow="giornaliere" title="indennità">
+        <Field label="guida" value={settings.driving} suffix="€/gg"
           onChange={(v) => set('driving', v)} />
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Extra mensa con badge" value={settings.extraMealBadge} suffix="€/gg"
-            onChange={(v) => set('extraMealBadge', v)} hint="Mensa convenzionata, timbratura." />
-          <Field label="Extra mensa senza badge" value={settings.extraMealNoBadge} suffix="€/gg"
-            onChange={(v) => set('extraMealNoBadge', v)} hint="Mangi per i fatti tuoi." />
+          <Field label="mensa con badge" value={settings.extraMealBadge} suffix="€/gg"
+            onChange={(v) => set('extraMealBadge', v)} hint="mensa convenzionata" />
+          <Field label="mensa senza badge" value={settings.extraMealNoBadge} suffix="€/gg"
+            onChange={(v) => set('extraMealNoBadge', v)} hint="pasto a tuo carico" />
         </div>
-      </section>
+      </Section>
 
-      <section className="card space-y-4">
-        <h2 className="text-base font-semibold">Reperibilità</h2>
+      <Section index="04" eyebrow="turno passivo" title="reperibilità">
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Lun–Ven" value={settings.onCallWeekday} suffix="€/gg"
+          <Field label="lun–ven" value={settings.onCallWeekday} suffix="€/gg"
             onChange={(v) => set('onCallWeekday', v)} />
-          <Field label="Sabato" value={settings.onCallSaturday} suffix="€/gg"
+          <Field label="sabato" value={settings.onCallSaturday} suffix="€/gg"
             onChange={(v) => set('onCallSaturday', v)} />
-          <Field label="Domenica" value={settings.onCallSunday} suffix="€/gg"
+          <Field label="domenica" value={settings.onCallSunday} suffix="€/gg"
             onChange={(v) => set('onCallSunday', v)} />
         </div>
-      </section>
+      </Section>
 
-      <section className="card space-y-4">
-        <h2 className="text-base font-semibold">Straordinari</h2>
+      <Section index="05" eyebrow="extra" title="straordinari">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Feriale diurno" value={settings.otWeekdayDay} suffix="€/h"
+          <Field label="feriale diurno" value={settings.otWeekdayDay} suffix="€/h"
             onChange={(v) => set('otWeekdayDay', v)} />
-          <Field label="Feriale notturno" value={settings.otWeekdayNight} suffix="€/h"
+          <Field label="feriale notturno" value={settings.otWeekdayNight} suffix="€/h"
             onChange={(v) => set('otWeekdayNight', v)} />
-          <Field label="Festivo diurno (sab)" value={settings.otHolidayDay} suffix="€/h"
+          <Field label="festivo diurno" value={settings.otHolidayDay} suffix="€/h"
             onChange={(v) => set('otHolidayDay', v)} />
-          <Field label="Festivo notturno (dom)" value={settings.otHolidayNight} suffix="€/h"
+          <Field label="festivo notturno" value={settings.otHolidayNight} suffix="€/h"
             onChange={(v) => set('otHolidayNight', v)} />
-          <Field label="Ore viaggio" value={settings.otTravel} suffix="€/h"
+          <Field label="ore viaggio" value={settings.otTravel} suffix="€/h"
             onChange={(v) => set('otTravel', v)} />
         </div>
-      </section>
+      </Section>
 
-      <p className="text-[11px] text-muted px-1">
-        Tutti i valori sono in <b>netto</b>. Vengono salvati localmente sul dispositivo.
+      <p className="text-[11px] italic text-bone-400/55 px-2 text-center">
+        tutti i valori in netto · salvati localmente sul dispositivo
       </p>
     </div>
   );
